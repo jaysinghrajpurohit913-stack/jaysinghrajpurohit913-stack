@@ -1,0 +1,132 @@
+
+name: Update profile pull request activity
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  update-activity:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Update pull request activity
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const login = "jaysinghrajpurohit913-stack";
+            const path = "README.md";
+
+            const readme = fs.readFileSync(path, "utf8");
+
+            const response = await github.rest.search.issuesAndPullRequests({
+              q: `author:${login} is:pr`,
+              sort: "updated",
+              order: "desc",
+              per_page: 100
+            });
+
+            const results = await Promise.all(
+              response.data.items.slice(0, 50).map(async item => {
+                const match = item.html_url.match(
+                  /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/
+                );
+
+                if (!match) return null;
+
+                const [, owner, repo, number] = match;
+
+                const { data: pr } = await github.rest.pulls.get({
+                  owner,
+                  repo,
+                  pull_number: Number(number)
+                });
+
+                return {
+                  title: pr.title,
+                  url: pr.html_url,
+                  repo: `${owner}/${repo}`,
+                  state: pr.state,
+                  merged: Boolean(pr.merged_at),
+                  updatedAt: pr.updated_at
+                };
+              })
+            );
+
+            const prs = results
+              .filter(Boolean)
+              .sort((a, b) =>
+                new Date(b.updatedAt) - new Date(a.updatedAt)
+              );
+
+            const render = (items, empty) =>
+              items.length
+                ? items.slice(0, 12).map(pr =>
+                    `- [${pr.title.replace(/\]/g, "\\]")}](${pr.url}) — \`${pr.repo}\``
+                  ).join("\n")
+                : empty;
+
+            const sections = {
+              OPEN: render(
+                prs.filter(pr => pr.state === "open"),
+                "_No open pull requests found._"
+              ),
+
+              MERGED: render(
+                prs.filter(pr => pr.merged),
+                "_No merged pull requests found yet._"
+              ),
+
+              CLOSED: render(
+                prs.filter(pr => pr.state === "closed" && !pr.merged),
+                "_No unmerged closed pull requests found._"
+              )
+            };
+
+            let updated = readme;
+
+            for (const [name, content] of Object.entries(sections)) {
+              const start = `<!-- PR-ACTIVITY:${name}:START -->`;
+              const end = `<!-- PR-ACTIVITY:${name}:END -->`;
+
+              const startIndex = updated.indexOf(start);
+              const endIndex = updated.indexOf(end);
+
+              if (
+                startIndex < 0 ||
+                endIndex < 0 ||
+                endIndex < startIndex
+              ) {
+                throw new Error(`Missing README markers: ${name}`);
+              }
+
+              updated =
+                updated.slice(0, startIndex + start.length) +
+                "\n" + content + "\n" +
+                updated.slice(endIndex);
+            }
+
+            fs.writeFileSync(path, updated);
+
+      - name: Commit updated README
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+          git commit -m "chore: refresh pull request activity"
+          git push
