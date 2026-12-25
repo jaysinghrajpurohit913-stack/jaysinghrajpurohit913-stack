@@ -1,5 +1,5 @@
 
-name: Update profile pull request activity
+name: Update GitHub Profile Dashboard
 
 on:
   schedule:
@@ -8,119 +8,141 @@ on:
 
 permissions:
   contents: write
-  pull-requests: read
 
 jobs:
-  update-activity:
+  update-dashboard:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout profile repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Update pull request activity
+      - name: Calculate GitHub statistics
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require("fs");
             const login = "jaysinghrajpurohit913-stack";
-            const path = "README.md";
+            const readmePath = "README.md";
 
-            const readme = fs.readFileSync(path, "utf8");
+            const readme = fs.readFileSync(readmePath, "utf8");
 
-            const response = await github.rest.search.issuesAndPullRequests({
-              q: `author:${login} is:pr`,
-              sort: "updated",
-              order: "desc",
-              per_page: 100
-            });
+            async function search(query) {
+              return github.rest.search.issuesAndPullRequests({
+                q: `author:${login} ${query}`,
+                per_page: 100,
+                sort: "updated",
+                order: "desc"
+              });
+            }
 
-            const results = await Promise.all(
-              response.data.items.slice(0, 50).map(async item => {
-                const match = item.html_url.match(
-                  /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/
-                );
+            const [open, merged, closed, issues, user] =
+              await Promise.all([
+                search("is:pr is:open"),
+                search("is:pr is:merged"),
+                search("is:pr is:unmerged"),
+                search("is:issue"),
+                github.rest.users.getByUsername({ username: login })
+              ]);
 
-                if (!match) return null;
-
-                const [, owner, repo, number] = match;
-
-                const { data: pr } = await github.rest.pulls.get({
-                  owner,
-                  repo,
-                  pull_number: Number(number)
-                });
-
-                return {
-                  title: pr.title,
-                  url: pr.html_url,
-                  repo: `${owner}/${repo}`,
-                  state: pr.state,
-                  merged: Boolean(pr.merged_at),
-                  updatedAt: pr.updated_at
-                };
-              })
+            const repositories = await github.paginate(
+              github.rest.repos.listForUser,
+              {
+                username: login,
+                type: "public",
+                per_page: 100
+              }
             );
 
-            const prs = results
-              .filter(Boolean)
-              .sort((a, b) =>
-                new Date(b.updatedAt) - new Date(a.updatedAt)
-              );
+            const totalPRs =
+              open.data.total_count +
+              merged.data.total_count +
+              closed.data.total_count;
 
-            const render = (items, empty) =>
-              items.length
-                ? items.slice(0, 12).map(pr =>
-                    `- [${pr.title.replace(/\]/g, "\\]")}](${pr.url}) — \`${pr.repo}\``
-                  ).join("\n")
-                : empty;
+            const completedPRs =
+              merged.data.total_count +
+              closed.data.total_count;
 
-            const sections = {
-              OPEN: render(
-                prs.filter(pr => pr.state === "open"),
-                "_No open pull requests found._"
-              ),
+            const mergeRate = completedPRs
+              ? (merged.data.total_count / completedPRs * 100).toFixed(1)
+              : "0.0";
 
-              MERGED: render(
-                prs.filter(pr => pr.merged),
-                "_No merged pull requests found yet._"
-              ),
+            const stars = repositories.reduce(
+              (sum, repo) => sum + repo.stargazers_count, 0
+            );
 
-              CLOSED: render(
-                prs.filter(pr => pr.state === "closed" && !pr.merged),
-                "_No unmerged closed pull requests found._"
-              )
-            };
+            const forks = repositories.reduce(
+              (sum, repo) => sum + repo.forks_count, 0
+            );
 
-            let updated = readme;
+            const stats = [
+              "| Pull Requests | Merged | Open | Closed |",
+              "|:---:|:---:|:---:|:---:|",
+              `| **${totalPRs}** | **${merged.data.total_count}** | **${open.data.total_count}** | **${closed.data.total_count}** |`,
+              "",
+              "| Merge Rate | Public Repositories | Stars Earned | Forks |",
+              "|:---:|:---:|:---:|:---:|",
+              `| **${mergeRate}%** | **${repositories.length}** | **${stars}** | **${forks}** |`,
+              "",
+              "| Followers | Issues Created |",
+              "|:---:|:---:|",
+              `| **${user.data.followers}** | **${issues.data.total_count}** |`
+            ].join("\n");
 
-            for (const [name, content] of Object.entries(sections)) {
-              const start = `<!-- PR-ACTIVITY:${name}:START -->`;
-              const end = `<!-- PR-ACTIVITY:${name}:END -->`;
+            const recentPRs = merged.data.items
+              .slice(0, 8)
+              .map(pr => {
+                const repo = pr.repository_url.split("/").slice(-2).join("/");
+                const title = pr.title
+                  .replace(/\|/g, "\\|")
+                  .replace(/\]/g, "\\]");
+                return `- [${title}](${pr.html_url}) — \`${repo}\``;
+              });
 
-              const startIndex = updated.indexOf(start);
-              const endIndex = updated.indexOf(end);
+            const recentContent = recentPRs.length
+              ? recentPRs.join("\n")
+              : "_No merged pull requests found yet._";
+
+            function replaceSection(content, name, replacement) {
+              const start = `<!-- ${name}:START -->`;
+              const end = `<!-- ${name}:END -->`;
+
+              const startIndex = content.indexOf(start);
+              const endIndex = content.indexOf(end);
 
               if (
-                startIndex < 0 ||
-                endIndex < 0 ||
+                startIndex === -1 ||
+                endIndex === -1 ||
                 endIndex < startIndex
               ) {
                 throw new Error(`Missing README markers: ${name}`);
               }
 
-              updated =
-                updated.slice(0, startIndex + start.length) +
-                "\n" + content + "\n" +
-                updated.slice(endIndex);
+              return (
+                content.slice(0, startIndex + start.length) +
+                "\n" + replacement + "\n" +
+                content.slice(endIndex)
+              );
             }
 
-            fs.writeFileSync(path, updated);
+            let updated = replaceSection(
+              readme,
+              "PROFILE-STATS",
+              stats
+            );
 
-      - name: Commit updated README
+            updated = replaceSection(
+              updated,
+              "PROFILE-RECENT",
+              recentContent
+            );
+
+            fs.writeFileSync(readmePath, updated);
+
+      - name: Commit dashboard updates
         run: |
           if git diff --quiet; then
-            echo "No changes to commit."
+            echo "Dashboard already up to date."
             exit 0
           fi
 
@@ -128,5 +150,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add README.md
-          git commit -m "chore: refresh pull request activity"
+          git commit -m "chore: update GitHub statistics dashboard"
           git push
