@@ -14,11 +14,11 @@ Building software, contributing to open source, and exploring systems engineerin
 <!-- PROFILE-STATS:START -->
 | Pull Requests | Merged | Open | Closed |
 |:---:|:---:|:---:|:---:|
-| **10** | **9** | **0** | **1** |
+| **14** | **9** | **2** | **3** |
 
 | Merge Rate | Public Repositories | Stars Earned | Forks |
 |:---:|:---:|:---:|:---:|
-| **90.0%** | **27** | **3** | **0** |
+| **75.0%** | **28** | **3** | **0** |
 
 | Followers | Issues Created |
 |:---:|:---:|
