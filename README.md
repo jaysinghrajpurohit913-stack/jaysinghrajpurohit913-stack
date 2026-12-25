@@ -18,33 +18,27 @@ This section automatically tracks pull requests I create across public GitHub re
 ### 🟢 Open Pull Requests
 
 <!-- PR-ACTIVITY:OPEN:START -->
-
-*The automatic updater will populate this section.*
-
+_No open pull requests found._
 <!-- PR-ACTIVITY:OPEN:END -->
 
 ### 🎉 Merged Pull Requests
 
 <!-- PR-ACTIVITY:MERGED:START -->
-
-- [fix: handle GIF plain text extension blocks](https://github.com/draarivpatel-ui/stillfield/pull/49)
-- [fix: report a bad display value under the right input name](https://github.com/draarivpatel-ui/stillfield/pull/44)
-- [Improve extension popup status and size display](https://github.com/konik-yt/downy/pull/50)
-- [test: give the long video test more time on slow machines](https://github.com/draarivpatel-ui/stillfield/pull/31)
-- [test: run the web build through a shell so it works on Windows](https://github.com/draarivpatel-ui/stillfield/pull/30)
-- [test: skip POSIX-only checks on Windows](https://github.com/draarivpatel-ui/stillfield/pull/29)
-- [test: add no-error-monitoring rule tests](https://github.com/erdellll/preflight/pull/227)
-- [Add tests for batchName and stripExt](https://github.com/konik-yt/downy/pull/47)
-- [Add jaideep to Contributors list](https://github.com/firstcontributions/first-contributions/pull/121969)
-
+- [fix: handle GIF plain text extension blocks](https://github.com/draarivpatel-ui/stillfield/pull/49) — `draarivpatel-ui/stillfield`
+- [fix: report a bad display value under the right input name](https://github.com/draarivpatel-ui/stillfield/pull/44) — `draarivpatel-ui/stillfield`
+- [Improve extension popup status and size display](https://github.com/konik-yt/downy/pull/50) — `konik-yt/downy`
+- [test: give the long video test more time on slow machines](https://github.com/draarivpatel-ui/stillfield/pull/31) — `draarivpatel-ui/stillfield`
+- [test: run the web build through a shell so it works on Windows](https://github.com/draarivpatel-ui/stillfield/pull/30) — `draarivpatel-ui/stillfield`
+- [test: skip POSIX-only checks on Windows](https://github.com/draarivpatel-ui/stillfield/pull/29) — `draarivpatel-ui/stillfield`
+- [test: add no-error-monitoring rule tests](https://github.com/erdellll/preflight/pull/227) — `erdellll/preflight`
+- [Add tests for batchName and stripExt](https://github.com/konik-yt/downy/pull/47) — `konik-yt/downy`
+- [Add jaideep  to Contributors list](https://github.com/firstcontributions/first-contributions/pull/121969) — `firstcontributions/first-contributions`
 <!-- PR-ACTIVITY:MERGED:END -->
 
 ### ⚪ Closed Without Merging
 
 <!-- PR-ACTIVITY:CLOSED:START -->
-
-*The automatic updater will populate this section.*
-
+- [test: add stripe webhook verification tests](https://github.com/erdellll/preflight/pull/225) — `erdellll/preflight`
 <!-- PR-ACTIVITY:CLOSED:END -->
 
 ---
