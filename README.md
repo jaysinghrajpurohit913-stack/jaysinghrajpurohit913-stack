@@ -14,11 +14,11 @@ Building software, contributing to open source, and exploring systems engineerin
 <!-- PROFILE-STATS:START -->
 | Pull Requests | Merged | Open | Closed |
 |:---:|:---:|:---:|:---:|
-| **14** | **9** | **2** | **3** |
+| **13** | **10** | **1** | **2** |
 
 | Merge Rate | Public Repositories | Stars Earned | Forks |
 |:---:|:---:|:---:|:---:|
-| **75.0%** | **28** | **3** | **0** |
+| **83.3%** | **28** | **3** | **0** |
 
 | Followers | Issues Created |
 |:---:|:---:|
@@ -28,6 +28,7 @@ Building software, contributing to open source, and exploring systems engineerin
 ## Recent Merged Pull Requests
 
 <!-- PROFILE-RECENT:START -->
+- [fix(react): resolve hoisted Preact consistently](https://github.com/nodejs/doc-kit/pull/1356) — `nodejs/doc-kit`
 - [fix: handle GIF plain text extension blocks](https://github.com/draarivpatel-ui/stillfield/pull/49) — `draarivpatel-ui/stillfield`
 - [fix: report a bad display value under the right input name](https://github.com/draarivpatel-ui/stillfield/pull/44) — `draarivpatel-ui/stillfield`
 - [Improve extension popup status and size display](https://github.com/konik-yt/downy/pull/50) — `konik-yt/downy`
@@ -35,7 +36,6 @@ Building software, contributing to open source, and exploring systems engineerin
 - [test: run the web build through a shell so it works on Windows](https://github.com/draarivpatel-ui/stillfield/pull/30) — `draarivpatel-ui/stillfield`
 - [test: skip POSIX-only checks on Windows](https://github.com/draarivpatel-ui/stillfield/pull/29) — `draarivpatel-ui/stillfield`
 - [test: add no-error-monitoring rule tests](https://github.com/erdellll/preflight/pull/227) — `erdellll/preflight`
-- [Add tests for batchName and stripExt](https://github.com/konik-yt/downy/pull/47) — `konik-yt/downy`
 <!-- PROFILE-RECENT:END -->
 
 ---
