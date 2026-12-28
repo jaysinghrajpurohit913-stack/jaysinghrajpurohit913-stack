@@ -22,7 +22,7 @@ Building software, contributing to open source, and exploring systems engineerin
 
 | Followers | Issues Created |
 |:---:|:---:|
-| **0** | **0** |
+| **1** | **0** |
 <!-- PROFILE-STATS:END -->
 
 ## Recent Merged Pull Requests
